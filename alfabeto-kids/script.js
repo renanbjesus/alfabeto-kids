@@ -723,5 +723,44 @@ function renderMMatematica(filtro = '1a20') {
     renderView(filtro);
 }
 
-// Iniciar a aplicação
-renderDashboard();
+function renderWelcome() {
+    mainContent.innerHTML = `
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60vh; text-align: center;">
+            <div style="font-size: 6rem; margin-bottom: 2rem;" class="animate-pop">🎈</div>
+            <h2 style="font-size: 3rem; margin-bottom: 2rem; color: var(--text);">Quem vai jogar agora?</h2>
+            
+            <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+                <button class="btn-iniciar" data-genero="menina" style="background: var(--primary); color: white; border: none; padding: 1.5rem 3rem; font-size: 2rem; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 1rem; box-shadow: 0 8px 15px rgba(255, 107, 107, 0.3); transition: transform 0.2s;">
+                    👧 Sou Menina!
+                </button>
+
+                <button class="btn-iniciar" data-genero="menino" style="background: var(--secondary); color: white; border: none; padding: 1.5rem 3rem; font-size: 2rem; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 1rem; box-shadow: 0 8px 15px rgba(78, 205, 196, 0.3); transition: transform 0.2s;">
+                    👦 Sou Menino!
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.querySelectorAll('.btn-iniciar').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const genero = e.currentTarget.dataset.genero;
+            e.currentTarget.style.transform = 'scale(0.9)';
+
+            setTimeout(() => {
+                const headerEl = document.querySelector('.header');
+                if (genero === 'menina') {
+                    falarTexto('Bem-vinda ao nosso joguinho, princesa! Vamos aprender brincando!');
+                    headerEl.style.background = 'linear-gradient(135deg, #FF6B6B, #FF8E8E)';
+                } else {
+                    falarTexto('Bem-vindo ao nosso joguinho, campeão! Vamos aprender brincando!');
+                    headerEl.style.background = 'linear-gradient(135deg, #4A90E2, #5CBEFF)';
+                }
+
+                renderDashboard();
+            }, 300);
+        });
+    });
+}
+
+// Iniciar a blicação com a tela de boas vindas
+renderWelcome();
