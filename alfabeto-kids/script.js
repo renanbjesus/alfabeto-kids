@@ -301,6 +301,12 @@ function renderMiniJogos(nivel = null) {
                     <h2 class="module-title">Monta-Monta</h2>
                     <p class="module-desc">Monte a palavra inteira!</p>
                 </div>
+
+                <div class="module-card animate-pop" style="border-color: #FF9F43; background: linear-gradient(135deg, #FF9F43, #FFC371); color: white;" data-nivel="hero">
+                    <div class="module-icon">🎸</div>
+                    <h2 class="module-title" style="color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">Alfabeto Hero</h2>
+                    <p class="module-desc" style="color: rgba(255,255,255,0.9);">Digite as letras antes que caiam!</p>
+                </div>
             </div>
         `;
 
@@ -432,6 +438,175 @@ function renderMiniJogos(nivel = null) {
         };
 
         jogarRodadaMonta();
+
+    } else if (nivel === 'hero') {
+        let isPlaying = true;
+        let scoreHero = 0;
+        let notasArray = [];
+        let animationId;
+        let lastSpawn = 0;
+        let spawnRate = 1200; // ms
+        let speed = 2;
+
+        const containerHeight = 400;
+
+        mainContent.innerHTML = `
+            <button class="back-btn" id="btn-voltar-niveis">⬅️ Voltar</button>
+            <h2 style="text-align: center; margin-bottom: 1rem; font-size: 2.5rem;">Alfabeto Hero 🎸</h2>
+            
+            <div class="hero-score-board" style="max-width: 800px; margin: 0 auto 1rem auto;">
+                <div style="font-size: 1.5rem; font-weight: bold;">Pontos: <span id="hero-score" style="color: var(--primary);">0</span></div>
+                <div style="font-size: 1.2rem; color: #666;">Pressione as letras no teclado!</div>
+            </div>
+
+            <div class="hero-container" id="hero-game-area" style="max-width: 800px; margin: 0 auto;">
+                <div class="hero-target-zone">ZONA DE ACERTO</div>
+            </div>
+            <h3 id="mensagem-feedback" style="margin-top:1rem; font-size:2rem; min-height: 40px; text-align:center;"></h3>
+        `;
+
+        const btnVoltar = document.getElementById('btn-voltar-niveis');
+        const gameArea = document.getElementById('hero-game-area');
+        const scoreEl = document.getElementById('hero-score');
+
+        const spawnNota = () => {
+            const letraObj = letras[Math.floor(Math.random() * letras.length)];
+            const notaEl = document.createElement('div');
+            notaEl.classList.add('hero-note', letraObj.tipo);
+            notaEl.innerText = letraObj.letra;
+
+            const areaWidth = gameArea.clientWidth || 800;
+            const startX = 10 + Math.random() * (areaWidth - 80);
+            notaEl.style.left = startX + 'px';
+            notaEl.style.top = '-60px';
+
+            gameArea.appendChild(notaEl);
+
+            notasArray.push({
+                el: notaEl,
+                y: -60,
+                letra: letraObj.letra
+            });
+
+            if (spawnRate > 600) spawnRate -= 15;
+            if (speed < 5) speed += 0.05;
+        };
+
+        const loop = (timestamp) => {
+            if (!isPlaying) return;
+
+            if (timestamp - lastSpawn > spawnRate) {
+                spawnNota();
+                lastSpawn = timestamp;
+            }
+
+            for (let i = notasArray.length - 1; i >= 0; i--) {
+                let nota = notasArray[i];
+                nota.y += speed;
+                nota.el.style.top = nota.y + 'px';
+
+                if (nota.y > containerHeight) {
+                    nota.el.remove();
+                    notasArray.splice(i, 1);
+                    scoreHero = Math.max(0, scoreHero - 5);
+                    scoreEl.innerText = scoreHero;
+
+                    gameArea.style.boxShadow = 'inset 0 0 20px rgba(255,0,0,0.8)';
+                    setTimeout(() => gameArea.style.boxShadow = 'inset 0 0 20px rgba(0,0,0,0.5)', 200);
+                }
+            }
+
+            animationId = requestAnimationFrame(loop);
+        };
+
+        const handleKeyDownHero = (e) => {
+            if (!isPlaying) return;
+            const key = e.key.toUpperCase();
+
+            if (!/^[A-Z]$/.test(key)) return;
+
+            let targetIdx = -1;
+            let maxY = -100;
+
+            for (let i = 0; i < notasArray.length; i++) {
+                if (notasArray[i].letra === key && notasArray[i].y > maxY) {
+                    maxY = notasArray[i].y;
+                    targetIdx = i;
+                }
+            }
+
+            if (targetIdx !== -1) {
+                const nota = notasArray[targetIdx];
+                let pointsEarned = 0;
+
+                if (nota.y > containerHeight - 120) {
+                    pointsEarned = 15;
+                    addEstrela();
+                    nota.el.style.transform = 'scale(1.5)';
+                    nota.el.style.opacity = '0';
+                    falarTexto(key);
+                } else if (nota.y > 0) {
+                    pointsEarned = 5;
+                    nota.el.style.transform = 'scale(1.2)';
+                    nota.el.style.opacity = '0';
+                    falarTexto(key, true);
+                }
+
+                scoreHero += pointsEarned;
+                scoreEl.innerText = scoreHero;
+
+                const floatingText = document.createElement('div');
+                floatingText.innerText = '+' + pointsEarned;
+                floatingText.style.position = 'absolute';
+                floatingText.style.left = nota.el.style.left;
+                floatingText.style.top = (nota.y - 20) + 'px';
+                floatingText.style.color = '#FFE66D';
+                floatingText.style.fontSize = '2rem';
+                floatingText.style.fontWeight = 'bold';
+                floatingText.style.textShadow = '0 2px 4px rgba(0,0,0,0.5)';
+                floatingText.style.transition = 'all 0.5s ease-out';
+                gameArea.appendChild(floatingText);
+
+                setTimeout(() => {
+                    floatingText.style.top = (nota.y - 60) + 'px';
+                    floatingText.style.opacity = '0';
+                }, 10);
+                setTimeout(() => floatingText.remove(), 500);
+
+                const elToRemove = nota.el;
+                setTimeout(() => {
+                    if (elToRemove && elToRemove.parentNode) elToRemove.remove();
+                }, 150);
+                notasArray.splice(targetIdx, 1);
+
+            } else {
+                scoreHero = Math.max(0, scoreHero - 2);
+                scoreEl.innerText = scoreHero;
+                document.getElementById('mensagem-feedback').innerText = '❌ Letra Errada!';
+                document.getElementById('mensagem-feedback').style.color = 'var(--primary)';
+                setTimeout(() => {
+                    if (document.getElementById('mensagem-feedback').innerText === '❌ Letra Errada!') {
+                        document.getElementById('mensagem-feedback').innerText = '';
+                    }
+                }, 1000);
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDownHero);
+
+        btnVoltar.addEventListener('click', () => {
+            isPlaying = false;
+            cancelAnimationFrame(animationId);
+            document.removeEventListener('keydown', handleKeyDownHero);
+            renderMiniJogos();
+        });
+
+        falarTexto('Prepare-se! Pressione as letras no teclado antes que caiam!');
+        setTimeout(() => {
+            if (!isPlaying) return;
+            lastSpawn = performance.now();
+            animationId = requestAnimationFrame(loop);
+        }, 3000);
 
     } else {
         const jogarRodada = () => {

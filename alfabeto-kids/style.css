@@ -5,7 +5,7 @@
     --background: #F7FFF7;
     --text: #2C3E50;
     --card-bg: #FFFFFF;
-    --shadow: 0 8px 16px rgba(0,0,0,0.1);
+    --shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
     --border-radius: 20px;
 }
 
@@ -32,17 +32,17 @@ body {
     justify-content: space-between;
     align-items: center;
     box-shadow: var(--shadow);
-    border-bottom: 4px solid rgba(0,0,0,0.1);
+    border-bottom: 4px solid rgba(0, 0, 0, 0.1);
 }
 
 .header h1 {
     font-size: 2rem;
     font-weight: 800;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .stars-counter {
-    background: rgba(255,255,255,0.2);
+    background: rgba(255, 255, 255, 0.2);
     padding: 0.5rem 1rem;
     border-radius: 50px;
     font-weight: 600;
@@ -127,7 +127,7 @@ body {
     font-size: 3rem;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     transition: all 0.2s;
     user-select: none;
     color: var(--primary);
@@ -136,7 +136,7 @@ body {
 
 .letter-block:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
 }
 
 .letter-block:active {
@@ -201,9 +201,17 @@ body {
 
 /* Animations */
 @keyframes pop {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
 }
 
 .animate-pop {
@@ -245,4 +253,72 @@ body {
     color: var(--text);
     box-shadow: 0 8px 0 #D4B935;
     animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Alfabeto Hero */
+.hero-container {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #2C3E50;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin-bottom: 2rem;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+    transition: box-shadow 0.2s;
+}
+
+.hero-target-zone {
+    position: absolute;
+    bottom: 0px;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.1);
+    border-top: 2px dashed rgba(255, 255, 255, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+}
+
+.hero-note {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    user-select: none;
+    z-index: 10;
+    transition: transform 0.15s, opacity 0.15s;
+}
+
+.hero-note.vogal {
+    background: var(--secondary);
+    color: white;
+    border: 3px solid #E6FFFA;
+}
+
+.hero-note.consoante {
+    background: var(--primary);
+    color: white;
+    border: 3px solid #FFEBEB;
+}
+
+.hero-score-board {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
 }
