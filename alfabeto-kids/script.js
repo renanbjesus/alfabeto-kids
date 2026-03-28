@@ -440,13 +440,59 @@ function renderMiniJogos(nivel = null) {
         jogarRodadaMonta();
 
     } else if (nivel === 'hero') {
+        mainContent.innerHTML = `
+            <button class="back-btn" id="btn-voltar-niveis">⬅️ Voltar</button>
+            <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2.5rem;">Alfabeto Hero - Níveis</h2>
+            
+            <div class="dashboard-grid" style="max-width: 800px; margin: 0 auto;">
+                <div class="module-card" style="border-color: #4ECDC4" data-nivel="hero-facil">
+                    <div class="module-icon">🐢</div>
+                    <h2 class="module-title">Fácil</h2>
+                    <p class="module-desc">Mais devagar, bom para começar!</p>
+                </div>
+                
+                <div class="module-card" style="border-color: #FFE66D" data-nivel="hero-medio">
+                    <div class="module-icon">🚶</div>
+                    <h2 class="module-title">Médio</h2>
+                    <p class="module-desc">Velocidade normal.</p>
+                </div>
+
+                <div class="module-card" style="border-color: #FF6B6B" data-nivel="hero-dificil">
+                    <div class="module-icon">🚀</div>
+                    <h2 class="module-title">Difícil</h2>
+                    <p class="module-desc">Muito rápido! Boa sorte!</p>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('btn-voltar-niveis').addEventListener('click', () => renderMiniJogos());
+        document.querySelectorAll('.module-card[data-nivel]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const nivelEscolhido = e.currentTarget.dataset.nivel;
+                renderMiniJogos(nivelEscolhido);
+            });
+        });
+
+    } else if (nivel && nivel.startsWith('hero-')) {
         let isPlaying = true;
         let scoreHero = 0;
         let notasArray = [];
         let animationId;
         let lastSpawn = 0;
-        let spawnRate = 1200; // ms
+
         let speed = 2;
+        let spawnRate = 1200;
+
+        if (nivel === 'hero-facil') {
+            speed = 1.0;
+            spawnRate = 2200;
+        } else if (nivel === 'hero-medio') {
+            speed = 2.0;
+            spawnRate = 1200;
+        } else if (nivel === 'hero-dificil') {
+            speed = 3.2;
+            spawnRate = 800;
+        }
 
         const containerHeight = 400;
 
@@ -488,8 +534,16 @@ function renderMiniJogos(nivel = null) {
                 letra: letraObj.letra
             });
 
-            if (spawnRate > 600) spawnRate -= 15;
-            if (speed < 5) speed += 0.05;
+            if (nivel === 'hero-facil') {
+                if (spawnRate > 1500) spawnRate -= 10;
+                if (speed < 2.0) speed += 0.02;
+            } else if (nivel === 'hero-medio') {
+                if (spawnRate > 700) spawnRate -= 15;
+                if (speed < 4.0) speed += 0.04;
+            } else if (nivel === 'hero-dificil') {
+                if (spawnRate > 400) spawnRate -= 20;
+                if (speed < 6.5) speed += 0.06;
+            }
         };
 
         const loop = (timestamp) => {
@@ -598,7 +652,7 @@ function renderMiniJogos(nivel = null) {
             isPlaying = false;
             cancelAnimationFrame(animationId);
             document.removeEventListener('keydown', handleKeyDownHero);
-            renderMiniJogos();
+            renderMiniJogos('hero');
         });
 
         falarTexto('Prepare-se! Pressione as letras no teclado antes que caiam!');
