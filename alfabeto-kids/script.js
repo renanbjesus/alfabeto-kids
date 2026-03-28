@@ -482,16 +482,20 @@ function renderMiniJogos(nivel = null) {
 
         let speed = 2;
         let spawnRate = 1200;
+        let maxNotas = 5;
 
         if (nivel === 'hero-facil') {
             speed = 1.0;
-            spawnRate = 2200;
+            spawnRate = 2500;
+            maxNotas = 2;
         } else if (nivel === 'hero-medio') {
             speed = 2.0;
             spawnRate = 1200;
+            maxNotas = 4;
         } else if (nivel === 'hero-dificil') {
             speed = 3.2;
             spawnRate = 800;
+            maxNotas = 8;
         }
 
         const containerHeight = 400;
@@ -549,7 +553,7 @@ function renderMiniJogos(nivel = null) {
         const loop = (timestamp) => {
             if (!isPlaying) return;
 
-            if (timestamp - lastSpawn > spawnRate) {
+            if (timestamp - lastSpawn > spawnRate && notasArray.length < maxNotas) {
                 spawnNota();
                 lastSpawn = timestamp;
             }
